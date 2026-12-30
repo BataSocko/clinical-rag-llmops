@@ -1,6 +1,6 @@
 # Clinical Protocol RAG & LLMOps Pipeline
 
-**Live Demo:** [clinical-rag-llmops.streamlit.app](https://clinical-rag-llmops.streamlit.app)
+**Live Demo:** [clinical-rag-llmops.streamlit.app](https://clinical-rag-llmops-loch9asdtdahajyokch8zk.streamlit.app)
 
 A retrieval-augmented generation (RAG) service for querying ICU sepsis and critical care protocols, paired with automated retrieval and faithfulness evaluation in MLflow.
 
