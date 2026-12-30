@@ -1,0 +1,71 @@
+import logging
+from pathlib import Path
+
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, PointStruct, VectorParams
+from sentence_transformers import SentenceTransformer
+
+from src.config import settings
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+
+def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+        chunk = text[start:end].strip()
+        if chunk:
+            chunks.append(chunk)
+        start += chunk_size - overlap
+    return chunks
+
+
+def run_ingestion() -> int:
+    logger.info("Loading embedding model: %s", settings.EMBEDDING_MODEL)
+    encoder = SentenceTransformer(settings.EMBEDDING_MODEL)
+    vector_size = encoder.get_sentence_embedding_dimension()
+
+    settings.QDRANT_PATH.mkdir(parents=True, exist_ok=True)
+    client = QdrantClient(path=str(settings.QDRANT_PATH))
+
+    if client.collection_exists(settings.COLLECTION_NAME):
+        client.delete_collection(settings.COLLECTION_NAME)
+
+    client.create_collection(
+        collection_name=settings.COLLECTION_NAME,
+        vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+    )
+
+    points = []
+    point_id = 0
+
+    for file_path in sorted(Path(settings.DATA_DIR).glob("*.txt")):
+        raw_text = file_path.read_text(encoding="utf-8")
+        chunks = chunk_text(raw_text, settings.CHUNK_SIZE, settings.CHUNK_OVERLAP)
+        embeddings = encoder.encode(chunks).tolist()
+
+        for chunk, vector in zip(chunks, embeddings):
+            points.append(
+                PointStruct(
+                    id=point_id,
+                    vector=vector,
+                    payload={"text": chunk, "source": file_path.name},
+                )
+            )
+            point_id += 1
+
+    if points:
+        client.upsert(collection_name=settings.COLLECTION_NAME, points=points)
+
+    logger.info("Successfully indexed %d chunks into Qdrant.", len(points))
+    client.close()
+    return len(points)
+
+
+if __name__ == "__main__":
+    run_ingestion()

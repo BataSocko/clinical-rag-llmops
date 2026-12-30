@@ -1,0 +1,12 @@
+PROTOCOL 1: EMPIRIC ANTIMICROBIAL THERAPY IN SEPSIS
+For adults with possible septic shock or a high likelihood for sepsis, administer antimicrobials immediately, ideally within 1 hour of recognition.
+For adults with possible sepsis without shock, conduct a rapid assessment of infectious versus noninfectious causes and administer antimicrobials within 3 hours if concern for infection persists.
+
+PROTOCOL 2: MRSA AND MULTIDRUG-RESISTANT (MDR) COVERAGE
+For adults with sepsis or septic shock at high risk of MRSA, use empiric antimicrobials with MRSA coverage (such as vancomycin or linezolid) over regimens without MRSA coverage.
+For patients at low risk of MRSA, avoid empiric MRSA coverage to prevent unnecessary toxicity.
+For patients at high risk for multidrug-resistant (MDR) organisms, use two antimicrobials with gram-negative coverage for empiric treatment rather than one.
+
+PROTOCOL 3: DE-ESCALATION AND DURATION OF THERAPY
+Perform daily assessment for de-escalation of antimicrobials based on microbiological culture results and clinical improvement.
+Procalcitonin levels alongside clinical evaluation can be used to support discontinuation of empiric antimicrobials when optimal duration is unclear.

@@ -1,0 +1,14 @@
+PROTOCOL 1: HOUR-1 BUNDLE FOR SEPSIS AND SEPTIC SHOCK
+1. Measure lactate level. Remeasure lactate if initial lactate is elevated (> 2 mmol/L).
+2. Obtain blood cultures before administering antimicrobials.
+3. Administer broad-spectrum antimicrobials immediately, ideally within 1 hour of recognition.
+4. Begin rapid administration of 30 mL/kg crystalloid for hypotension or lactate >= 4 mmol/L.
+5. Apply vasopressors if the patient is hypotensive during or after fluid resuscitation to maintain a mean arterial pressure (MAP) >= 65 mmHg.
+
+PROTOCOL 2: VASOPRESSOR SELECTION IN SEPTIC SHOCK
+Norepinephrine is recommended as the first-line vasopressor over other agents.
+If MAP remains inadequate despite norepinephrine, adding vasopressin (up to 0.03 units/min) is suggested rather than escalating norepinephrine dose alone.
+Epinephrine may be added as a second-line agent when an additional agent is needed to maintain adequate blood pressure.
+
+PROTOCOL 3: CORTICOSTEROIDS IN REFRACTORY SHOCK
+Intravenous corticosteroids (hydrocortisone 200 mg/day given as 50 mg intravenously every 6 hours) are suggested for adults with septic shock and an ongoing requirement for vasopressor therapy.

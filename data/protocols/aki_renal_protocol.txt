@@ -1,0 +1,16 @@
+PROTOCOL 1: ACUTE KIDNEY INJURY (AKI) PREVENTION IN SEPSIS
+Use balanced crystalloids (such as Lactated Ringer's or Plasma-Lyte) rather than 0.9% normal saline for resuscitation in patients with sepsis to reduce the risk of hyperchloremic acidosis and acute kidney injury.
+Avoid using hydroxyethyl starches (HES) and gelatins for intravascular volume replacement in sepsis or septic shock.
+
+PROTOCOL 2: RENAL REPLACEMENT THERAPY (RRT) TIMING
+In adults with sepsis and Acute Kidney Injury (AKI) who require renal replacement therapy, either continuous renal replacement therapy (CRRT) or intermittent hemodialysis may be used.
+CRRT is suggested to facilitate fluid balance management in hemodynamically unstable septic patients.
+Do not initiate RRT in patients with sepsis and AKI unless definitive indications exist (such as severe hyperkalemia, refractory acidosis, uremic complications, or diuretic-resistant fluid overload).
+PROTOCOL 1: ACUTE KIDNEY INJURY (AKI) PREVENTION IN SEPSIS
+Use balanced crystalloids (such as Lactated Ringer's or Plasma-Lyte) rather than 0.9% normal saline for resuscitation in patients with sepsis to reduce the risk of hyperchloremic acidosis and acute kidney injury.
+Avoid using hydroxyethyl starches (HES) and gelatins for intravascular volume replacement in sepsis or septic shock.
+
+PROTOCOL 2: RENAL REPLACEMENT THERAPY (RRT) TIMING
+In adults with sepsis and Acute Kidney Injury (AKI) who require renal replacement therapy, either continuous renal replacement therapy (CRRT) or intermittent hemodialysis may be used.
+CRRT is suggested to facilitate fluid balance management in hemodynamically unstable septic patients.
+Do not initiate RRT in patients with sepsis and AKI unless definitive indications exist (such as severe hyperkalemia, refractory acidosis, uremic complications, or diuretic-resistant fluid overload).

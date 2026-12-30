@@ -1,0 +1,10 @@
+PROTOCOL 1: LUNG-PROTECTIVE VENTILATION IN SEPSIS-INDUCED ARDS
+For adults with sepsis-induced Acute Respiratory Distress Syndrome (ARDS), use a low tidal volume ventilation strategy (6 mL/kg predicted body weight) rather than higher tidal volumes (> 10 mL/kg).
+Maintain an upper limit goal for plateau pressures of 30 cm H2O over higher plateau pressures.
+
+PROTOCOL 2: PRONE POSITIONING AND PEEP
+For adults with sepsis-induced moderate-to-severe ARDS (PaO2/FiO2 ratio < 150 mmHg), prone positioning is recommended for more than 12 hours daily.
+Use a higher PEEP strategy over a lower PEEP strategy in moderate-to-severe ARDS, monitoring closely for barotrauma and hemodynamic instability.
+
+PROTOCOL 3: CONSERVATIVE FLUID MANAGEMENT POST-RESUSCITATION
+For adults with sepsis-induced ARDS who are no longer in shock and do not have tissue hypoperfusion, a conservative fluid strategy is recommended over a liberal fluid strategy to shorten ventilator duration.
