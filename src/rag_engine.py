@@ -40,6 +40,9 @@ class ClinicalRAG:
 
         context_block = "\n\n".join([f"[{c['source']}] {c['text']}" for c in contexts])
 
+        if not self.llm_client and settings.OPENAI_API_KEY:
+            self.llm_client = OpenAI(api_key=settings.OPENAI_API_KEY)
+
         if self.llm_client:
             prompt = (
                 "You are a clinical decision support assistant. Answer the question using ONLY the provided context. "

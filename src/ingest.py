@@ -25,46 +25,51 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
     return chunks
 
 
-def run_ingestion() -> int:
+def run_ingestion(client: QdrantClient | None = None) -> int:
     logger.info("Loading embedding model: %s", settings.EMBEDDING_MODEL)
     encoder = SentenceTransformer(settings.EMBEDDING_MODEL)
     vector_size = encoder.get_sentence_embedding_dimension()
 
     settings.QDRANT_PATH.mkdir(parents=True, exist_ok=True)
-    client = QdrantClient(path=str(settings.QDRANT_PATH))
+    owns_client = client is None
+    if owns_client:
+        client = QdrantClient(path=str(settings.QDRANT_PATH))
 
-    if client.collection_exists(settings.COLLECTION_NAME):
-        client.delete_collection(settings.COLLECTION_NAME)
+    try:
+        if client.collection_exists(settings.COLLECTION_NAME):
+            client.delete_collection(settings.COLLECTION_NAME)
 
-    client.create_collection(
-        collection_name=settings.COLLECTION_NAME,
-        vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
-    )
+        client.create_collection(
+            collection_name=settings.COLLECTION_NAME,
+            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+        )
 
-    points = []
-    point_id = 0
+        points = []
+        point_id = 0
 
-    for file_path in sorted(Path(settings.DATA_DIR).glob("*.txt")):
-        raw_text = file_path.read_text(encoding="utf-8")
-        chunks = chunk_text(raw_text, settings.CHUNK_SIZE, settings.CHUNK_OVERLAP)
-        embeddings = encoder.encode(chunks).tolist()
+        for file_path in sorted(Path(settings.DATA_DIR).glob("*.txt")):
+            raw_text = file_path.read_text(encoding="utf-8")
+            chunks = chunk_text(raw_text, settings.CHUNK_SIZE, settings.CHUNK_OVERLAP)
+            embeddings = encoder.encode(chunks).tolist()
 
-        for chunk, vector in zip(chunks, embeddings):
-            points.append(
-                PointStruct(
-                    id=point_id,
-                    vector=vector,
-                    payload={"text": chunk, "source": file_path.name},
+            for chunk, vector in zip(chunks, embeddings):
+                points.append(
+                    PointStruct(
+                        id=point_id,
+                        vector=vector,
+                        payload={"text": chunk, "source": file_path.name},
+                    )
                 )
-            )
-            point_id += 1
+                point_id += 1
 
-    if points:
-        client.upsert(collection_name=settings.COLLECTION_NAME, points=points)
+        if points:
+            client.upsert(collection_name=settings.COLLECTION_NAME, points=points)
 
-    logger.info("Successfully indexed %d chunks into Qdrant.", len(points))
-    client.close()
-    return len(points)
+        logger.info("Successfully indexed %d chunks into Qdrant.", len(points))
+        return len(points)
+    finally:
+        if owns_client:
+            client.close()
 
 
 if __name__ == "__main__":

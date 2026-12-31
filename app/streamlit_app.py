@@ -38,12 +38,10 @@ with st.sidebar:
     )
     if api_key:
         settings.OPENAI_API_KEY = api_key
-        rag = ClinicalRAG()
 
     if st.button("Rebuild Vector Index"):
         with st.spinner("Indexing clinical protocols..."):
-            count = run_ingestion()
-            st.cache_resource.clear()
+            count = run_ingestion(client=rag.client)
             st.success(f"Indexed {count} protocol chunks.")
 
     st.divider()
@@ -82,7 +80,7 @@ with tab2:
     )
     if st.button("Run Evaluation Benchmark"):
         with st.spinner("Running evaluation suite..."):
-            metrics = evaluate_rag()
+            metrics = evaluate_rag(rag=rag)
         col1, col2 = st.columns(2)
         col1.metric("Retrieval Recall@2", f"{metrics['recall_at_k'] * 100:.1f}%")
         col2.metric("Answer Faithfulness", f"{metrics['avg_faithfulness'] * 100:.1f}%")

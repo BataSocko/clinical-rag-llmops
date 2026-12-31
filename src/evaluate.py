@@ -31,40 +31,46 @@ def compute_faithfulness(answer: str, contexts: list[dict]) -> float:
     return round(overlap / len(answer_words), 4)
 
 
-def evaluate_rag() -> dict:
-    run_ingestion()
-    rag = ClinicalRAG()
+def evaluate_rag(rag: ClinicalRAG | None = None) -> dict:
+    owns_rag = rag is None
+    if owns_rag:
+        rag = ClinicalRAG()
 
-    recall_hits = 0
-    faithfulness_scores = []
+    try:
+        run_ingestion(client=rag.client)
 
-    for item in EVAL_DATASET:
-        result = rag.ask(item["question"])
-        retrieved_text = " ".join(src["text"] for src in result["sources"])
+        recall_hits = 0
+        faithfulness_scores = []
 
-        if item["expected_keyword"].lower() in retrieved_text.lower():
-            recall_hits += 1
+        for item in EVAL_DATASET:
+            result = rag.ask(item["question"])
+            retrieved_text = " ".join(src["text"] for src in result["sources"])
 
-        score = compute_faithfulness(result["answer"], result["sources"])
-        faithfulness_scores.append(score)
+            if item["expected_keyword"].lower() in retrieved_text.lower():
+                recall_hits += 1
 
-    recall_at_k = round(recall_hits / len(EVAL_DATASET), 4)
-    avg_faithfulness = round(sum(faithfulness_scores) / len(faithfulness_scores), 4)
+            score = compute_faithfulness(result["answer"], result["sources"])
+            faithfulness_scores.append(score)
 
-    mlflow.set_tracking_uri(settings.MLFLOW_TRACKING_URI)
-    mlflow.set_experiment("clinical-rag-evaluation")
+        recall_at_k = round(recall_hits / len(EVAL_DATASET), 4)
+        avg_faithfulness = round(sum(faithfulness_scores) / len(faithfulness_scores), 4)
 
-    with mlflow.start_run():
-        mlflow.log_param("embedding_model", settings.EMBEDDING_MODEL)
-        mlflow.log_param("chunk_size", settings.CHUNK_SIZE)
-        mlflow.log_param("top_k", settings.TOP_K)
-        mlflow.log_metric("recall_at_k", recall_at_k)
-        mlflow.log_metric("avg_faithfulness", avg_faithfulness)
+        mlflow.set_tracking_uri(settings.MLFLOW_TRACKING_URI)
+        mlflow.set_experiment("clinical-rag-evaluation")
 
-    metrics = {"recall_at_k": recall_at_k, "avg_faithfulness": avg_faithfulness}
-    print(f"Evaluation Results: {metrics}")
-    rag.close()
-    return metrics
+        with mlflow.start_run():
+            mlflow.log_param("embedding_model", settings.EMBEDDING_MODEL)
+            mlflow.log_param("chunk_size", settings.CHUNK_SIZE)
+            mlflow.log_param("top_k", settings.TOP_K)
+            mlflow.log_metric("recall_at_k", recall_at_k)
+            mlflow.log_metric("avg_faithfulness", avg_faithfulness)
+
+        metrics = {"recall_at_k": recall_at_k, "avg_faithfulness": avg_faithfulness}
+        print(f"Evaluation Results: {metrics}")
+        return metrics
+    finally:
+        if owns_rag:
+            rag.close()
 
 
 if __name__ == "__main__":
