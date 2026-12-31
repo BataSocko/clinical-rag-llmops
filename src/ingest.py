@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 0) -> list[str]:
     """Deli tekst po logičkim protokolima ili pasusima bez sečenja rečenica."""
-                                                                                  
+
     sections = re.split(
         r"\n(?=(?:PROTOCOL|SECTION|GUIDELINE)\s*\d*[:\-])",
         text.strip(),
@@ -31,7 +31,6 @@ def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 0) -> list[str]
         if len(sec) <= max(chunk_size, 800):
             chunks.append(sec)
         else:
-                                                                         
             for para in sec.split("\n\n"):
                 para = para.strip()
                 if para:
