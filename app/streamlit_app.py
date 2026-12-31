@@ -65,7 +65,6 @@ with tab1:
 
         st.subheader("Answer")
         answer_text = response["answer"].strip()
-        # Ako se odgovor ne završava tačkom, odseci nedovršeni kraj do poslednje tačke
         if answer_text and answer_text[-1] not in ".!?" and "." in answer_text:
             answer_text = answer_text.rsplit(".", 1)[0] + "."
         st.info(answer_text)

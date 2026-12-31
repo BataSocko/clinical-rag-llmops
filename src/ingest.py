@@ -1,4 +1,5 @@
 import logging
+import re
 from pathlib import Path
 
 from qdrant_client import QdrantClient
@@ -13,27 +14,28 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def chunk_text(text: str, chunk_size: int, overlap: int = 0) -> list[str]:
-    """Deli tekst po logičkim pasusima i poštuje granice rečenica."""
-    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+def chunk_text(text: str, chunk_size: int = 1000, overlap: int = 0) -> list[str]:
+    """Deli tekst po logičkim protokolima ili pasusima bez sečenja rečenica."""
+    # Prvo pokušaj deljenje po naslovima protokola (npr. PROTOCOL 1:, PROTOCOL 2:)
+    sections = re.split(
+        r"\n(?=(?:PROTOCOL|SECTION|GUIDELINE)\s*\d*[:\-])",
+        text.strip(),
+        flags=re.IGNORECASE,
+    )
     chunks = []
 
-    for para in paragraphs:
-        if len(para) <= chunk_size:
-            chunks.append(para)
+    for sec in sections:
+        sec = sec.strip()
+        if not sec:
+            continue
+        if len(sec) <= max(chunk_size, 800):
+            chunks.append(sec)
         else:
-            # Ako je pasus duži od chunk_size, deli ga po rečenicama
-            sentences = [s.strip() + "." for s in para.split(".") if s.strip()]
-            current_chunk = ""
-            for sentence in sentences:
-                if len(current_chunk) + len(sentence) + 1 <= chunk_size:
-                    current_chunk = f"{current_chunk} {sentence}".strip()
-                else:
-                    if current_chunk:
-                        chunks.append(current_chunk)
-                    current_chunk = sentence
-            if current_chunk:
-                chunks.append(current_chunk)
+            # Ako je jedna sekcija baš dugačka, podeli po pasusima (\n\n)
+            for para in sec.split("\n\n"):
+                para = para.strip()
+                if para:
+                    chunks.append(para)
 
     return chunks
 
