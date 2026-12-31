@@ -1,6 +1,16 @@
 # Clinical Protocol RAG & LLMOps Pipeline
 
-**Live Demo:** [clinical-rag-llmops.streamlit.app](https://clinical-rag-llmops-loch9asdtdahajyokch8zk.streamlit.app)
+Live Demo: https://clinical-rag-llmops-loch9asdtdahajyokch8zk.streamlit.app
+GitHub: https://github.com/BataSocko/clinical-rag-llmops
+
+After building the Sepsis Early Warning System to predict sepsis risk from ICU vitals and lab data, I wanted to continue the clinical workflow with the next logical step: a Clinical Protocol RAG & LLMOps Assistant.
+Once a high-risk patient is flagged, the immediate question in the ICU is which protocol to follow right away. Instead of relying on generic LLM outputs that can make up drug dosages or timing windows, I built a local RAG service grounded directly in ICU sepsis and critical care guidelines.
+
+How it works:
+• Local Retrieval: Clinical protocols are chunked and indexed into Qdrant using local CPU embeddings (BAAI/bge-small-en-v1.5). The app works out of the box without requiring external API keys, with optional gpt-4o-mini synthesis if a key is provided.
+• Citations & Confidence Thresholds: Every answer displays the exact source file and cosine similarity score. Any match below 0.80 triggers a warning so the user checks the secondary source instead of trusting the top result blindly.
+• Evaluation in MLflow: I added a benchmark evaluation script that logs Retrieval Recall@2 (100.0%) and Answer Faithfulness (74.2%) to MLflow. Looking at those numbers showed me where longer protocols like the Hour-1 Bundle rank second behind shorter chunks, which makes a cross-encoder re-ranker a clear next step.
+• Stack & Deployment: Built with Python, FastAPI, Streamlit, Pytest, Ruff, GitHub Actions, and Docker Compose.
 
 A retrieval-augmented generation (RAG) service for querying ICU sepsis and critical care protocols, paired with automated retrieval and faithfulness evaluation in MLflow.
 
@@ -93,3 +103,6 @@ docker compose up --build
 - **FastAPI Docs:** `http://localhost:8000/docs`
 - **Streamlit UI:** `http://localhost:8501`
 
+---
+
+**Topics:** `LLMOps` · `RAG` · `Machine Learning` · `Python` · `MLflow` · `Qdrant` · `FastAPI` · `Healthcare AI` · `Streamlit`
