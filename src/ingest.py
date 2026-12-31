@@ -13,15 +13,28 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
+def chunk_text(text: str, chunk_size: int, overlap: int = 0) -> list[str]:
+    """Deli tekst po logičkim pasusima i poštuje granice rečenica."""
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
     chunks = []
-    start = 0
-    while start < len(text):
-        end = start + chunk_size
-        chunk = text[start:end].strip()
-        if chunk:
-            chunks.append(chunk)
-        start += chunk_size - overlap
+
+    for para in paragraphs:
+        if len(para) <= chunk_size:
+            chunks.append(para)
+        else:
+            # Ako je pasus duži od chunk_size, deli ga po rečenicama
+            sentences = [s.strip() + "." for s in para.split(".") if s.strip()]
+            current_chunk = ""
+            for sentence in sentences:
+                if len(current_chunk) + len(sentence) + 1 <= chunk_size:
+                    current_chunk = f"{current_chunk} {sentence}".strip()
+                else:
+                    if current_chunk:
+                        chunks.append(current_chunk)
+                    current_chunk = sentence
+            if current_chunk:
+                chunks.append(current_chunk)
+
     return chunks
 
 

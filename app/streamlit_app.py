@@ -64,13 +64,21 @@ with tab1:
             response = rag.ask(user_query)
 
         st.subheader("Answer")
-        st.info(response["answer"])
+        answer_text = response["answer"].strip()
+        # Ako se odgovor ne završava tačkom, odseci nedovršeni kraj do poslednje tačke
+        if answer_text and answer_text[-1] not in ".!?" and "." in answer_text:
+            answer_text = answer_text.rsplit(".", 1)[0] + "."
+        st.info(answer_text)
 
         st.subheader("Retrieved Evidence & Citations")
         for idx, src in enumerate(response["sources"], start=1):
-            with st.expander(
-                f"Source {idx}: {src['source']} (Cosine Similarity: {src['score']})"
-            ):
+            score = src["score"]
+            if score >= 0.80:
+                label = f"Source {idx}: {src['source']} (Cosine Similarity: {score:.4f} — High Relevance)"
+            else:
+                label = f"Source {idx}: {src['source']} (Cosine Similarity: {score:.4f} — Below 0.80 Threshold)"
+
+            with st.expander(label, expanded=(score >= 0.80)):
                 st.write(src["text"])
 
 with tab2:
