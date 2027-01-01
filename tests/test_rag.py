@@ -1,6 +1,4 @@
-from fastapi.testclient import (
-    TestClient,
-)
+from fastapi.testclient import TestClient
 
 from src.api import app
 from src.evaluate import evaluate_rag
@@ -23,7 +21,22 @@ def test_ask_endpoint_returns_citations() -> None:
         assert len(data["sources"]) > 0
 
 
+def test_ask_endpoint_abstains_on_out_of_scope_query() -> None:
+    with TestClient(app) as client:
+        payload = {
+            "question": "What is the recommended loading dose of amiodarone for atrial fibrillation?"
+        }
+        response = client.post("/ask", json=payload)
+        assert response.status_code == 200
+        data = response.json()
+        assert "Not in the clinical protocols" in data["answer"]
+
+
 def test_rag_evaluation_thresholds() -> None:
-    metrics = evaluate_rag()
-    assert metrics["recall_at_k"] >= 0.8
-    assert metrics["avg_faithfulness"] >= 0.7
+    results = evaluate_rag()
+    default_run = next(r for r in results if r["confidence_threshold"] == 0.80)
+
+    assert default_run["recall_at_k"] >= 0.8
+    assert default_run["avg_faithfulness"] >= 0.7
+    assert default_run["abstention_rate"] >= 0.65
+    assert default_run["false_refusal_rate"] <= 0.35

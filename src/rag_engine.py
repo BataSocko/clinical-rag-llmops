@@ -4,6 +4,10 @@ from sentence_transformers import SentenceTransformer
 
 from src.config import settings
 
+ABSTENTION_MESSAGE = (
+    "Not in the clinical protocols: no matching guideline met the confidence threshold."
+)
+
 
 class ClinicalRAG:
     def __init__(self) -> None:
@@ -34,9 +38,14 @@ class ClinicalRAG:
             )
         return results
 
-    def generate_answer(self, query: str, contexts: list[dict]) -> str:
-        if not contexts:
-            return "Insufficient clinical protocol data found to answer this question."
+    def generate_answer(
+        self,
+        query: str,
+        contexts: list[dict],
+        confidence_threshold: float = 0.80,
+    ) -> tuple[str, bool]:
+        if not contexts or contexts[0]["score"] < confidence_threshold:
+            return ABSTENTION_MESSAGE, True
 
         context_block = "\n\n".join([f"[{c['source']}] {c['text']}" for c in contexts])
 
@@ -54,15 +63,25 @@ class ClinicalRAG:
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.0,
             )
-            return response.choices[0].message.content
+            answer = response.choices[0].message.content or ABSTENTION_MESSAGE
+            abstained = "not have enough information" in answer.lower()
+            return answer, abstained
 
         top_context = contexts[0]
-        return (
+        answer = (
             f"Based on {top_context['source']} (relevance score: {top_context['score']}):\n\n"
             f"{top_context['text']}"
         )
+        return answer, False
 
-    def ask(self, query: str) -> dict:
+    def ask(self, query: str, confidence_threshold: float = 0.80) -> dict:
         contexts = self.retrieve(query)
-        answer = self.generate_answer(query, contexts)
-        return {"question": query, "answer": answer, "sources": contexts}
+        answer, abstained = self.generate_answer(
+            query, contexts, confidence_threshold=confidence_threshold
+        )
+        return {
+            "question": query,
+            "answer": answer,
+            "abstained": abstained,
+            "sources": contexts,
+        }
