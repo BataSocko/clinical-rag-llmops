@@ -52,6 +52,7 @@ with st.sidebar:
             "What is the recommended fluid volume for hypotension in sepsis?",
             "Which vasopressor is recommended first-line in septic shock?",
             "When should hydrocortisone be administered?",
+            "What is the recommended loading dose of amiodarone for atrial fibrillation?",
         ],
     )
 
@@ -67,7 +68,10 @@ with tab1:
         answer_text = response["answer"].strip()
         if answer_text and answer_text[-1] not in ".!?" and "." in answer_text:
             answer_text = answer_text.rsplit(".", 1)[0] + "."
-        st.info(answer_text)
+        if response.get("abstained"):
+            st.warning(answer_text)
+        else:
+            st.info(answer_text)
 
         st.subheader("Retrieved Evidence & Citations")
         for idx, src in enumerate(response["sources"], start=1):
@@ -81,13 +85,32 @@ with tab1:
                 st.write(src["text"])
 
 with tab2:
-    st.subheader("Automated RAG Quality Metrics")
+    st.subheader("Automated RAG Quality & Abstention Metrics")
     st.write(
-        "Run the benchmark dataset to evaluate Retrieval Recall@K and Answer Faithfulness (logged to MLflow)."
+        "Run the benchmark dataset across confidence thresholds (0.70–0.85) to evaluate Retrieval Recall@K, Faithfulness, Abstention Rate, and False Refusal Rate."
     )
     if st.button("Run Evaluation Benchmark"):
-        with st.spinner("Running evaluation suite..."):
-            metrics = evaluate_rag(rag=rag)
-        col1, col2 = st.columns(2)
-        col1.metric("Retrieval Recall@2", f"{metrics['recall_at_k'] * 100:.1f}%")
-        col2.metric("Answer Faithfulness", f"{metrics['avg_faithfulness'] * 100:.1f}%")
+        with st.spinner("Running threshold sweep..."):
+            results = evaluate_rag(rag=rag)
+
+        default_metrics = next(
+            (r for r in results if r["confidence_threshold"] == 0.80), results[0]
+        )
+
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric(
+            "Retrieval Recall@2", f"{default_metrics['recall_at_k'] * 100:.1f}%"
+        )
+        col2.metric(
+            "Answer Faithfulness", f"{default_metrics['avg_faithfulness'] * 100:.1f}%"
+        )
+        col3.metric(
+            "Abstention Rate (0.80)", f"{default_metrics['abstention_rate'] * 100:.1f}%"
+        )
+        col4.metric(
+            "False Refusal Rate (0.80)",
+            f"{default_metrics['false_refusal_rate'] * 100:.1f}%",
+        )
+
+        st.subheader("Threshold Sweep Breakdown")
+        st.dataframe(results, use_container_width=True)
