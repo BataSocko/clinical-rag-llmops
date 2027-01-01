@@ -11,6 +11,11 @@ EVAL_DATASET = [
         "answerable": True,
     },
     {
+        "question": "What is the recommended fluid volume for hypotension in sepsis?",
+        "expected_keyword": "30 mL/kg",
+        "answerable": True,
+    },
+    {
         "question": "What is the first-line vasopressor for septic shock?",
         "expected_keyword": "Norepinephrine",
         "answerable": True,

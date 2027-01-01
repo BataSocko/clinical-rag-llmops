@@ -76,12 +76,12 @@ with tab1:
         st.subheader("Retrieved Evidence & Citations")
         for idx, src in enumerate(response["sources"], start=1):
             score = src["score"]
-            if score >= 0.80:
+            if score >= 0.75:
                 label = f"Source {idx}: {src['source']} (Cosine Similarity: {score:.4f} — High Relevance)"
             else:
-                label = f"Source {idx}: {src['source']} (Cosine Similarity: {score:.4f} — Below 0.80 Threshold)"
+                label = f"Source {idx}: {src['source']} (Cosine Similarity: {score:.4f} — Below 0.75 Threshold)"
 
-            with st.expander(label, expanded=(score >= 0.80)):
+            with st.expander(label, expanded=(score >= 0.75)):
                 st.write(src["text"])
 
 with tab2:
@@ -94,7 +94,7 @@ with tab2:
             results = evaluate_rag(rag=rag)
 
         default_metrics = next(
-            (r for r in results if r["confidence_threshold"] == 0.80), results[0]
+            (r for r in results if r["confidence_threshold"] == 0.75), results[0]
         )
 
         col1, col2, col3, col4 = st.columns(4)
@@ -105,10 +105,10 @@ with tab2:
             "Answer Faithfulness", f"{default_metrics['avg_faithfulness'] * 100:.1f}%"
         )
         col3.metric(
-            "Abstention Rate (0.80)", f"{default_metrics['abstention_rate'] * 100:.1f}%"
+            "Abstention Rate (0.75)", f"{default_metrics['abstention_rate'] * 100:.1f}%"
         )
         col4.metric(
-            "False Refusal Rate (0.80)",
+            "False Refusal Rate (0.75)",
             f"{default_metrics['false_refusal_rate'] * 100:.1f}%",
         )
 

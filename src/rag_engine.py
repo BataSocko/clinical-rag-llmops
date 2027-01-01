@@ -1,3 +1,5 @@
+import re
+
 from openai import OpenAI
 from qdrant_client import QdrantClient
 from sentence_transformers import SentenceTransformer
@@ -7,6 +9,26 @@ from src.config import settings
 ABSTENTION_MESSAGE = (
     "Not in the clinical protocols: no matching guideline met the confidence threshold."
 )
+
+STOPWORDS = {
+    "what",
+    "which",
+    "when",
+    "where",
+    "how",
+    "much",
+    "many",
+    "the",
+    "for",
+    "and",
+    "with",
+    "should",
+    "administered",
+    "recommended",
+    "given",
+    "dose",
+    "protocol",
+}
 
 
 class ClinicalRAG:
@@ -20,29 +42,47 @@ class ClinicalRAG:
     def close(self) -> None:
         self.client.close()
 
+    def _lexical_bonus(self, query: str, text: str) -> float:
+        query_terms = {
+            t
+            for t in re.findall(r"[a-z0-9]+", query.lower())
+            if len(t) > 3 and t not in STOPWORDS
+        }
+        if not query_terms:
+            return 0.0
+        text_terms = set(re.findall(r"[a-z0-9]+", text.lower()))
+        overlap = len(query_terms & text_terms) / len(query_terms)
+        return overlap * 0.03
+
     def retrieve(self, query: str, top_k: int = settings.TOP_K) -> list[dict]:
         query_vector = self.encoder.encode(query).tolist()
         search_result = self.client.query_points(
             collection_name=settings.COLLECTION_NAME,
             query=query_vector,
-            limit=top_k,
+            limit=max(top_k * 2, 4),
         )
         results = []
         for hit in search_result.points:
+            base_score = float(hit.score)
+            boosted_score = round(
+                min(base_score + self._lexical_bonus(query, hit.payload["text"]), 1.0),
+                4,
+            )
             results.append(
                 {
                     "text": hit.payload["text"],
                     "source": hit.payload["source"],
-                    "score": round(float(hit.score), 4),
+                    "score": boosted_score,
                 }
             )
-        return results
+        results.sort(key=lambda item: item["score"], reverse=True)
+        return results[:top_k]
 
     def generate_answer(
         self,
         query: str,
         contexts: list[dict],
-        confidence_threshold: float = 0.80,
+        confidence_threshold: float = 0.75,
     ) -> tuple[str, bool]:
         if not contexts or contexts[0]["score"] < confidence_threshold:
             return ABSTENTION_MESSAGE, True
@@ -74,7 +114,7 @@ class ClinicalRAG:
         )
         return answer, False
 
-    def ask(self, query: str, confidence_threshold: float = 0.80) -> dict:
+    def ask(self, query: str, confidence_threshold: float = 0.75) -> dict:
         contexts = self.retrieve(query)
         answer, abstained = self.generate_answer(
             query, contexts, confidence_threshold=confidence_threshold
